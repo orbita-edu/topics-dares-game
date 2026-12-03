@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="لعبة أسئلة وأحكام مشتركة بين محمد وهاجر — كروت Topics عشوائية وأحكام خفيفة عن بُعد، بحالة واحدة محفوظة على سيرفر Supabase وتظهر عند الاتنين." />
+<link rel="icon" href="data:," />
+<title>أسئلة وأحكام — لينا احنا الاتنين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#20081d; --surface:#35102c;
+  --glass:rgba(255,214,228,.055); --glass-strong:rgba(255,214,228,.10);
+  --text:#fff6ef; --dim:#e3b3c6; --dim-2:#c08ba4;
+  --border:rgba(238,194,122,.28); --border-soft:rgba(255,214,228,.14);
+  --accent:#e5486c; --accent-2:#ff7d9c; --accent-soft:#ff9db4;
+  --gold:#eec27a; --gold-deep:#c9963c;
+  --font-sans:"Cairo","Segoe UI",Tahoma,system-ui,sans-serif;
+  --font-card:"Amiri","Cairo",serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font-sans);color:var(--text);min-height:100vh;
+  background:
+    radial-gradient(560px 380px at 85% -60px, rgba(229,72,108,.22), transparent 65%),
+    radial-gradient(520px 420px at 8% 108%, rgba(201,150,60,.14), transparent 65%),
+    linear-gradient(168deg,#2c0c26 0%,#20081d 46%,#170410 100%);
+  background-attachment:fixed;}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+button{font-family:inherit;cursor:pointer}
+button:disabled{cursor:default}
+.glass{background:linear-gradient(160deg,var(--glass-strong),var(--glass) 55%,rgba(255,214,228,.03));
+  border:1px solid var(--border-soft);
+  box-shadow:inset 0 1px 0 rgba(255,246,239,.09),0 14px 34px rgba(10,0,8,.42);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.glass-turn{border-color:rgba(238,194,122,.65)!important;
+  box-shadow:inset 0 1px 0 rgba(255,246,239,.12),0 0 0 1px rgba(238,194,122,.22),0 0 26px rgba(238,194,122,.16),0 14px 34px rgba(10,0,8,.42)!important}
+.wrap{position:relative;z-index:10;max-width:36rem;margin:0 auto;padding:1.25rem 1rem 3rem}
+@keyframes fall{0%{transform:translate3d(0,-8vh,0)}100%{transform:translate3d(0,108vh,0)}}
+@keyframes sway{0%,100%{transform:translateX(0) rotate(-12deg)}50%{transform:translateX(18px) rotate(14deg)}}
+#rain{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.rain-piece{position:absolute;top:0;animation-name:fall;animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform;filter:drop-shadow(0 2px 6px rgba(229,72,108,.25))}
+.rain-piece>span{display:block;animation-name:sway;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.rise{animation:riseIn .55s ease-out both}
+.rise-1{animation-delay:.05s}.rise-2{animation-delay:.14s}.rise-3{animation-delay:.24s}
+@keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.55);opacity:.55}}
+.pulse-dot{animation:pulseDot 1.6s ease-in-out infinite}
+@keyframes heartbeat{0%,100%{transform:scale(1)}12%{transform:scale(1.1)}24%{transform:scale(1)}36%{transform:scale(1.07)}48%{transform:scale(1)}}
+.heartbeat{animation:heartbeat 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 18px rgba(238,194,122,.45))}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.floaty{animation:floaty 3.8s ease-in-out infinite}
+@keyframes popIn{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+.pop-in{animation:popIn .35s ease-out}
+.card-scene{perspective:1500px;position:relative;filter:drop-shadow(0 26px 44px rgba(8,0,6,.55))}
+.card-3d{transform-style:preserve-3d;transition:transform .95s cubic-bezier(.3,1.25,.36,1);position:relative;height:430px;width:100%}
+.card-3d.flipped{transform:rotateY(180deg)}
+.card-face{backface-visibility:hidden;-webkit-backface-visibility:hidden;position:absolute;inset:0;overflow:hidden;border-radius:30px;border:1px solid rgba(238,194,122,.55)}
+.card-back-face{transform:rotateY(180deg)}
+.card-pattern{background-color:#4a1030;background-image:radial-gradient(circle at 25% 30%,rgba(238,194,122,.32) 0 4px,transparent 5px),radial-gradient(circle at 75% 70%,rgba(255,125,156,.34) 0 4px,transparent 5px),radial-gradient(circle at 70% 18%,rgba(255,246,239,.16) 0 2.5px,transparent 3.5px),radial-gradient(circle at 30% 80%,rgba(255,246,239,.13) 0 2.5px,transparent 3.5px),linear-gradient(150deg,#5d173c 0%,#47102e 52%,#380b24 100%);background-size:84px 84px,84px 84px,84px 84px,84px 84px,100% 100%}
+.card-front-bg{background:radial-gradient(420px 240px at 50% -40px,rgba(255,125,156,.2),transparent 70%),linear-gradient(165deg,#571a3e 0%,#43122f 55%,#370d26 100%)}
+.card-frame{position:absolute;inset:12px;border:1px solid rgba(238,194,122,.5);border-radius:20px;pointer-events:none}
+.card-frame::after{content:"";position:absolute;inset:4px;border:1px solid rgba(238,194,122,.22);border-radius:16px}
+@keyframes burstOut{0%{transform:translate(-50%,-50%) scale(.3) rotate(0deg);opacity:1}100%{transform:translate(calc(-50% + var(--bx)),calc(-50% + var(--by))) scale(1.15) rotate(var(--br));opacity:0}}
+.burst-heart{position:absolute;left:50%;top:42%;animation:burstOut 1.15s ease-out forwards;pointer-events:none}
+.scoreboard{display:flex;align-items:stretch;gap:.75rem;padding-top:.5rem}
+.player{flex:1;border-radius:26px;padding:1rem .9rem .85rem;text-align:center;position:relative}
+.leader-badge{position:absolute;top:-.65rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.25rem;white-space:nowrap;border-radius:999px;background:var(--gold);padding:.15rem .65rem;font-size:11px;font-weight:900;color:#3a2403;box-shadow:0 8px 18px rgba(8,0,6,.35)}
+.avatar{margin:0 auto;display:flex;height:3rem;width:3rem;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--gold);background:radial-gradient(circle at 32% 28%,#6b2149,#3d1230 72%);font-size:22px;font-weight:900;color:var(--gold);box-shadow:inset 0 1px 0 rgba(255,246,239,.25),0 6px 16px rgba(8,0,6,.4)}
+.pname{margin:.5rem 0 0;font-size:1.125rem;font-weight:900;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pscore{margin:0;font-size:44px;font-weight:900;line-height:1.1;color:var(--gold);text-shadow:0 3px 18px rgba(238,194,122,.35)}
+.pturn{margin:.35rem 0 0;display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:12px;font-weight:600;color:var(--dim)}
+.vs{display:flex;align-items:center}
+.vs span{display:flex;height:2.5rem;width:2.5rem;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--border);background:var(--surface);box-shadow:0 0 18px rgba(229,72,108,.35)}
+.status-pill{display:inline-flex;align-items:center;gap:.45rem;border-radius:999px;padding:.35rem .9rem;font-size:12.5px;font-weight:700}
+.status-dot{width:.55rem;height:.55rem;border-radius:999px;background:#7ee2a0;box-shadow:0 0 10px rgba(126,226,160,.8)}
+.status-dot.bad{background:#ff8fa3;box-shadow:0 0 10px rgba(255,143,163,.8)}
+.status-dot.wait{background:var(--gold);box-shadow:0 0 10px rgba(238,194,122,.8)}
+.btn-draw{border:none;border-radius:26px;padding:1.25rem 1rem;color:#fff;transition:transform .15s;width:100%}
+.btn-draw:active{transform:scale(.96)}
+.btn-draw:disabled{opacity:.5}
+.btn-topic{background:linear-gradient(150deg,#f0567e,var(--accent) 55%,#b32447);box-shadow:0 16px 34px rgba(229,72,108,.38),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn-dare{background:linear-gradient(150deg,#f6d491,var(--gold) 55%,var(--gold-deep));color:#3a2403!important;box-shadow:0 16px 34px rgba(201,150,60,.32),inset 0 1px 0 rgba(255,255,255,.55)}
+.btn-main{border:none;flex:1;border-radius:999px;padding:.85rem 1rem;font-size:1.125rem;font-weight:900;transition:transform .15s}
+.btn-main:active{transform:scale(.95)}
+.btn-main:disabled{opacity:.4;box-shadow:none}
+.btn-topic-sm{background:linear-gradient(135deg,#f0567e,var(--accent) 60%,#b32447);color:#fff;box-shadow:0 12px 26px rgba(229,72,108,.35)}
+.btn-dare-sm{background:linear-gradient(135deg,#f6d491,var(--gold) 60%,var(--gold-deep));color:#3a2403;box-shadow:0 12px 26px rgba(201,150,60,.3)}
+.btn-ghost{border-radius:999px;padding:.8rem 1.4rem;font-weight:700;color:var(--dim);transition:transform .15s}
+.btn-ghost:active{transform:scale(.95)}
+.btn-ghost:disabled{opacity:.4}
+.rate-btn{background:none;border:none;border-radius:999px;padding:.5rem;transition:transform .15s;line-height:0}
+.rate-btn:active{transform:scale(.9)}
+.chip{border-radius:999px;padding:.4rem 1.1rem;font-weight:700;font-size:.9rem;transition:all .15s;border:1px solid var(--border-soft);color:var(--text);background:var(--glass)}
+.chip.on{background:linear-gradient(135deg,var(--accent),#c22a50);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(229,72,108,.4)}
+.chip:active{transform:scale(.95)}
+input[type="text"]{width:100%;border-radius:12px;border:1px solid var(--border-soft);background:rgba(20,3,16,.45);padding:.6rem .8rem;color:var(--text);outline:none;font-family:inherit;font-size:1rem}
+input[type="text"]:focus{border-color:var(--gold)}
+code.sql{display:block;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;background:rgba(10,0,8,.55);border:1px solid var(--border-soft);border-radius:14px;padding:.8rem;font-size:12px;line-height:1.7;color:#ffd9a8;font-family:ui-monospace,Menlo,Consolas,monospace}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (prefers-reduced-motion: reduce){
+  .rain-piece,.rain-piece>span,.floaty,.burst-heart,.heartbeat,.pulse-dot,.rise{animation:none!important}
+  .rain-piece{display:none}
+  .card-3d{transition:none}
+}
+</style>
+</head>
+<body>
+<div id="rain" aria-hidden="true"></div>
+
+<main class="wrap">
+  <!-- Loading -->
+  <div id="loading" style="display:flex;flex-direction:column;align-items:center;padding:6rem 0">
+    <span class="heartbeat" id="loadingHeart"></span>
+    <p style="margin-top:1.25rem;font-size:1.125rem;font-weight:700;color:var(--dim)">بنجهّز الترابيزة وبنتصل بالسيرفر…</p>
+    <p id="loadingSub" style="margin:.25rem 0 0;font-size:.85rem;color:var(--dim-2)">Supabase · topics_dares_game</p>
+  </div>
+
+  <div id="app" style="display:none">
+    <!-- Connection status -->
+    <div style="text-align:center" class="rise rise-1">
+      <span class="status-pill glass" id="statusPill"><span class="status-dot wait" id="statusDot"></span><span id="statusText">بنتأكد من الاتصال بالسيرفر…</span></span>
+    </div>
+
+    <!-- Server setup panel (only when anon permission is missing) -->
+    <section id="setupPanel" class="glass" style="display:none;margin-top:1rem;border-radius:24px;padding:1.1rem 1.1rem 1rem;border-color:rgba(238,194,122,.55)">
+      <h2 style="margin:0;font-size:1.05rem;font-weight:900;color:var(--gold)">خطوة واحدة ناقصة في إعداد السيرفر</h2>
+      <p style="margin:.5rem 0 0;font-size:.92rem;line-height:1.9;color:var(--text)">جدول اللعبة موجود على Supabase، بس صلاحية الزوار (anon) لسه مش مفعّلة، فالسيرفر بيرفض القراءة والكتابة. افتح مشروع Supabase ← SQL Editor ← الصق الأمر ده وشغّله مرة واحدة، وبعدين اعمل تحديث للصفحة:</p>
+      <div style="margin-top:.7rem"><code class="sql" id="setupSql">GRANT SELECT, INSERT, UPDATE ON public.topics_dares_game TO anon;
+ALTER TABLE public.topics_dares_game ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "game anon read" ON public.topics_dares_game;
+DROP POLICY IF EXISTS "game anon write" ON public.topics_dares_game;
+CREATE POLICY "game anon read" ON public.topics_dares_game FOR SELECT TO anon USING (true);
+CREATE POLICY "game anon write" ON public.topics_dares_game FOR ALL TO anon USING (true) WITH CHECK (true);</code></div>
+      <div style="display:flex;gap:.6rem;margin-top:.8rem;flex-wrap:wrap">
+        <button type="button" id="copySqlBtn" class="btn-main btn-dare-sm" style="flex:0 1 auto;padding:.6rem 1.4rem;font-size:.95rem">انسخ أمر SQL</button>
+        <button type="button" id="retryBtn" class="btn-ghost glass" style="padding:.6rem 1.4rem;font-size:.95rem">حاول الاتصال تاني</button>
+      </div>
+      <p style="margin:.7rem 0 0;font-size:.82rem;line-height:1.8;color:var(--dim)">لحد ما الخطوة دي تتعمل، اللعبة شغالة هنا في <b>وضع معاينة على الجهاز ده بس</b> عشان تشوف الشكل وطريقة اللعب — أول ما السيرفر يفتح، الحالة هتتزامن بينكم انتوا الاتنين تلقائيًا.</p>
+    </section>
+
+    <!-- Scoreboard -->
+    <div class="scoreboard rise rise-1" id="scoreboard"></div>
+    <p style="margin:.7rem 0 0;text-align:center;font-size:13px;color:var(--dim-2)" id="syncNote">النقط والكروت محفوظة على سيرفر Supabase وبتظهر عندكم انتوا الاتنين</p>
+
+    <!-- Who am I -->
+    <div class="rise rise-2" style="margin-top:1rem;display:flex;align-items:center;justify-content:center;gap:.5rem;font-size:.9rem;flex-wrap:wrap">
+      <span style="color:var(--dim)">الموبايل ده بتاع:</span>
+      <span id="mePicker"></span>
+    </div>
+
+    <!-- Card -->
+    <div class="card-scene rise rise-3" style="margin-top:1.6rem">
+      <div id="burst" style="position:absolute;inset:0;z-index:20;pointer-events:none"></div>
+      <div class="card-3d" id="card3d">
+        <div class="card-face card-pattern">
+          <div class="card-frame" aria-hidden="true"></div>
+          <div style="position:relative;display:flex;height:100%;flex-direction:column;align-items:center;justify-content:center;padding:0 1.75rem;text-align:center">
+            <div class="floaty" style="display:flex;flex-direction:column;align-items:center">
+              <span style="display:flex;height:6rem;width:6rem;align-items:center;justify-content:center;border-radius:999px;border:1px solid rgba(238,194,122,.6);background:radial-gradient(circle at 34% 28%,rgba(255,125,156,.35),rgba(40,6,26,.55) 72%);box-shadow:inset 0 1px 0 rgba(255,246,239,.22),0 12px 30px rgba(8,0,6,.5)">
+                <span class="heartbeat" id="faceDownHeart" style="display:block"></span>
+              </span>
+              <p id="faceDownTitle" style="margin:1.4rem 0 0;font-size:27px;font-weight:900;line-height:1.5;text-shadow:0 2px 14px rgba(8,0,6,.6)"></p>
+              <p id="faceDownSub" style="margin:.6rem 0 0;max-width:300px;font-size:1rem;line-height:1.8;color:var(--dim)"></p>
+            </div>
+          </div>
+        </div>
+        <div class="card-face card-back-face card-front-bg">
+          <div class="card-frame" aria-hidden="true"></div>
+          <div id="cardFront" style="position:relative;display:flex;height:100%;flex-direction:column"></div>
+        </div>
+      </div>
+    </div>
+
+    <p id="errorBox" role="alert" class="glass" style="display:none;margin-top:1rem;border-radius:16px;padding:.8rem 1rem;text-align:center;font-size:.9rem;font-weight:700;color:var(--accent-soft)"></p>
+
+    <!-- Controls -->
+    <div id="controls" style="margin-top:1.6rem"></div>
+
+    <!-- Rounds log -->
+    <section id="logSection" style="display:none;margin-top:2.2rem">
+      <h2 id="logTitle" style="display:flex;align-items:center;gap:.6rem;font-size:1.125rem;font-weight:900;margin:0"></h2>
+      <ul id="playsList" style="list-style:none;margin:.9rem 0 0;padding:0;display:flex;flex-direction:column;gap:.6rem"></ul>
+    </section>
+
+    <!-- GitHub direct link -->
+    <section class="glass" style="margin-top:2.4rem;border-radius:24px;padding:1.1rem 1.1rem 1rem">
+      <h2 style="margin:0;font-size:1.05rem;font-weight:900">الرابط المباشر على GitHub</h2>
+      <p style="margin:.5rem 0 0;font-size:.92rem;line-height:1.9;color:var(--dim)">الصفحة دي ملف واحد جاهز للنشر كما هو: حمّل نسختها، ارفعها باسم <b style="color:var(--text)">index.html</b> في مستودع GitHub جديد، وفعّل <b style="color:var(--text)">Settings ← Pages ← Deploy from branch (main)</b> — هيطلع لك رابط مباشر تفتحوه انتوا الاتنين، والحالة المشتركة هتفضل على Supabase زي ما هي بالظبط، من أي رابط.</p>
+      <div style="display:flex;gap:.6rem;margin-top:.9rem;flex-wrap:wrap">
+        <button type="button" id="downloadBtn" class="btn-main btn-topic-sm" style="flex:0 1 auto;padding:.65rem 1.5rem;font-size:.95rem">تحميل index.html لرفعه على GitHub</button>
+        <button type="button" id="copyUrlBtn" class="btn-ghost glass" style="padding:.65rem 1.3rem;font-size:.95rem">انسخ رابط Supabase</button>
+      </div>
+      <p id="ghNote" style="margin:.7rem 0 0;font-size:.82rem;color:var(--dim-2);line-height:1.8"></p>
+    </section>
+
+    <!-- Settings -->
+    <div style="margin-top:2.2rem;display:flex;flex-direction:column;align-items:center;gap:.75rem;border-top:1px solid var(--border-soft);padding-top:1.4rem">
+      <div id="namesBox" style="width:100%"></div>
+      <button type="button" id="editNamesBtn" class="btn-ghost glass" style="padding:.55rem 1.5rem;font-size:.9rem">تعديل الأسامي</button>
+      <button type="button" id="resetBtn" class="btn-ghost glass" style="padding:.55rem 1.5rem;font-size:.9rem">تصفير النقط وبدء جولة جديدة</button>
+    </div>
+  </div>
+</main>
+
+<script>
+"use strict";
+/* ============ Content banks (same as the improved shared version) ============ */
+var TOPICS = ["إيه أول حاجة لفتت نظرك فيّا أول ما اتكلمنا؟", "لو تقدر ترجع لذكرى واحدة بينا وتعيشها تاني زي ما هي، هتختار أنهي؟", "إيه أكتر كلمة بقولها بتطمنك لما بتكون مضغوط؟", "لو يومنا المثالي سوا هيبقى شكله إيه من أوله لآخره؟", "إيه الحاجة الصغيرة اللي بعملها وبتفرق معاك أوي وانت مبتقولهاش؟", "أكتر موقف ضحكنا فيه مع بعض لحد ما بطننا وجعتنا كان إيه؟", "لو هتوصف علاقتنا بعنوان فيلم أو أغنية، هتختار إيه وليه؟", "إيه أكتر حاجة اتعلمتها عن نفسك من ساعة ما عرفتني؟", "لو معاك تذكرة سفر لأي مكان في العالم لينا احنا الاتنين، هنروح فين وليه؟", "إيه الحلم اللي نفسك تحققه وحاسس إني هكون أكتر حد فرحان بيك وانت بتحققه؟", "أكتر لحظة حسيت فيها إنك قريب مني أوي رغم المسافة كانت إمتى؟", "لو تقدر تسألني سؤال واحد وتضمن إني أجاوب بصراحة كاملة، هتسأل إيه؟", "إيه العادة اللي عندي وبتحبها ومش عايزها تتغير أبدًا؟", "لو هتكتبلي جواب ورقي زي زمان، أول سطر فيه هيكون إيه؟", "إيه أكتر حاجة بتخوفك في المستقبل، وإزاي أقدر أطمنك فيها؟", "لو يومك كان وحش أوي، إيه الحاجة اللي مني تخليه يتحسن فورًا؟", "إيه الصفة اللي شايفها فيّا ومش شايفها في نفسي؟", "أكتر أغنية بتفكرك بيّا هي إيه؟ وليه هي بالذات؟", "لو هنبني بيت أحلامنا، إيه أول حاجة هتحطها فيه؟", "إيه أصعب فترة عدت عليك وحسيت إني كنت سندك فيها؟", "لو تقدر تغير حاجة واحدة في طريقة كلامنا مع بعض، هتغير إيه؟", "إيه السؤال اللي نفسك تسألهولي من زمان ومتردد؟", "لو هتختار ذكرى واحدة من كلامنا تتحفظ في صندوق ونفتحه بعد عشر سنين، هتختار إيه؟", "إيه أكتر حاجة بتميزنا عن أي اتنين تانيين من وجهة نظرك؟", "لو أنا مثلت دور البطولة في فيلم عن حياتك، هيكون اسمي في الفيلم إيه؟", "إيه أول حاجة بتيجي في بالك لما بتصحى وتلاقي رسالة مني؟", "لو هتوصف صوتي بكلمة واحدة لما بكلمك وانت تعبان، هتكون إيه؟", "إيه الحاجة اللي عملتها مرة ولسه فاكرها لحد دلوقتي وبتفرحك؟", "لو الزمن رجع بينا لأول محادثة، هتقول لنفسك نصيحة إيه؟", "إيه أكتر موضوع بنتكلم فيه ومبنزهقش منه أبدًا؟", "لو هتختار لون يعبّر عن إحساسك بيا، هيكون أنهي لون وليه؟", "إيه الحاجة اللي نفسك نعملها سوا كل أسبوع وتبقى عادة بينا؟", "لو أنا كتاب، هيكون اسمي إيه؟ والغلاف شكله إيه؟", "إيه اللحظة اللي حسيت فيها إن الكلام بينا بقى أعمق من الأول؟", "لو هتشكرني على حاجة واحدة بس، هتشكرني على إيه؟", "إيه أكتر حاجة بتضحكك في طريقة كلامي؟", "لو عندك أمنية واحدة تتحقق الليلة لينا احنا الاتنين، هتكون إيه؟", "إيه المكان اللي نفسك نزوره سوا ونتكلم هناك كلام طويل؟", "لو هتخترع عيد خاص بينا احنا الاتنين بس، هيكون اسمه إيه وبنحتفل بيه إزاي؟", "إيه أكتر نصيحة سمعتها مني ولسه شغالة معاك لحد دلوقتي؟", "لو صورتك عني اتغيرت من أول ما عرفتني لدلوقتي، اتغيرت إزاي؟", "إيه الحاجة اللي بتتمنى إني أفهمها عنك من غير ما تضطر تشرحها؟", "لو هتختار أغنية تبقى أغنيتنا الرسمية، هتكون إيه؟", "إيه أكتر وقت في اليوم بتحب تكلمني فيه وليه؟", "لو أنا مش موجود يوم كامل، إيه أول حاجة هتفتقدها؟", "إيه أصغر تفصيلة فاكرها عني ومحدش غيرك يعرفها؟", "لو هتكتب عني سطر واحد في مذكراتك، هتكتب إيه؟", "إيه الحاجة اللي لو عملتها أي حد تاني تزعلك، ولو عملتها أنا تعدي؟", "لو هنختار حيوان أليف نتخيل إنه بتاعنا احنا الاتنين، هيكون إيه واسمه إيه؟", "إيه أكتر حاجة ناجح فيها وحاسس إن دعمك ليا كان سبب فيها؟", "لو هتوصف إحساسك لما بنتكلم بالليل قبل النوم، هتوصفه إزاي؟", "إيه السؤال اللي لو سألتهولك كل يوم مش هتزهق تجاوب عليه؟", "لو تقدر تهديني حاجة مش بتتشري بفلوس، هتهديني إيه؟", "إيه أكتر حاجة بتخليك تحس إننا فريق واحد مش مجرد اتنين بيتكلموا؟", "لو حياتنا بعد خمس سنين فيلم، تحب المشهد اللي احنا فيه دلوقتي يكون شكله إيه؟", "إيه الحاجة اللي كنت فاكرها عني وطلعت غلط تمامًا؟", "لو هتختار كلمة واحدة تبقى شعارنا، هتكون إيه؟", "إيه أكتر أكلة نفسك ناكلها سوا في يوم من الأيام، وفين؟", "لو أنا عندي سر صغير مخبيه عنك، تحب يكون إيه؟", "إيه اللحظة اللي ضحكت فيها من قلبك بسببي وحاسس إنها لسه بتضحكك لما تفتكرها؟", "لو هترتب أجمل ٣ لحظات بينا، هيكونوا إيه؟", "إيه الحاجة اللي بتخليك تثق فيّا أكتر من أي حد؟", "لو هتعلمني حاجة انت شاطر فيها، هتعلمني إيه؟", "إيه أكتر حاجة بتستناها مني كل يوم ومش بتطلبها؟", "لو الشات بينا اتحول لكتاب، هيكون اسمه إيه؟", "إيه الحلم اللي حلمت بيه وأنا فيه ولسه فاكره؟", "لو هتوصف علاقتنا بمثل شعبي أو حكمة، هتختار إيه؟", "إيه أكتر حاجة بتحبها في أسلوبي لما بنختلف وبنتصالح؟", "لو عندك فرصة تسمع أفكاري لمدة دقيقة واحدة بس، تحب تسمعها إمتى؟", "إيه الحاجة اللي عملناها سوا وبتعتبرها بداية كل حاجة حلوة بينا؟", "لو هتختار يوم في السنة يبقى يومنا الخاص، هيكون أنهي يوم وليه؟", "إيه أكتر جملة قلتها مرة وفضلت تتردد في دماغك؟", "لو أنا نجمة في السما، تحب أكون جنب القمر ولا لوحدي منورة؟ وليه؟", "إيه الحاجة اللي نفسك نجربها سوا لأول مرة؟", "لو هتبني لي مفاجأة حلوة بأبسط الإمكانيات، هتعمل إيه؟", "إيه أكتر صفة في شخصيتك اتغيرت للأحسن من ساعة ما عرفتني؟", "لو هتسافر بيا في جولة لأماكن طفولتك بالحكايات بس، هتبدأ منين؟", "إيه أكتر حاجة بتطمنك في وجودي في حياتك؟", "لو الكلام بينا وقف يومين، إيه أول رسالة هتبعتها لما نرجع؟", "إيه الحاجة اللي لو طلبتها مني دلوقتي حالًا هنفذها وانت عارف إني مش هتردد؟", "لو هتوصفني لحد عمره ما شافني، هتقوله إيه عني؟", "إيه أكتر وقت حسيت فيه إننا بنفكر بنفس الطريقة في نفس اللحظة؟", "لو عندك صندوق أسرار بتفتحه ليا أنا بس، إيه أول سر هتقوله؟", "إيه الحاجة البسيطة اللي بعملها وبتخليك تبتسم غصب عنك؟", "لو هتختار فيلم نشوفه في نفس الوقت كل واحد من مكانه ونتكلم عنه، هيكون إيه؟", "إيه أكتر درس اتعلمته من علاقتنا لحد دلوقتي؟", "لو المستقبل كتب لنا صفحة واحدة بس مضمونة، تحب يكون مكتوب فيها إيه؟", "إيه الحاجة اللي بتخليك تحس إن صوتك مسموع ومفهوم عندي؟", "لو هتغني لي أغنية دلوقتي من غير ما تفكر، هتغني إيه؟", "إيه أكتر حاجة متحمس لها في اللي جاي بينا؟", "لو هتكتب اسمي جنب كلمة واحدة في قلبك، الكلمة دي هتكون إيه؟", "إيه الذكرى اللي مهما عدت سنين مش هتعرف تنساها عنا؟", "لو أنا رسالة في إزازة وصلتك من البحر، هيكون مكتوب فيها إيه؟", "إيه الحاجة اللي بتعرف منها إني زعلان حتى لو قلت إني كويس؟", "لو هتختار مكان في مصر نزوره سوا أول ما نقدر، هيكون فين وليه؟", "إيه أكتر حاجة بتفرحك لما بتلاقيها في رسايلي الصبح؟", "لو علاقتنا شجرة، إيه الحاجة اللي بترويها وبتخليها تكبر؟", "إيه السؤال اللي تتمنى إني أسألهولك أكتر؟", "لو هتوصف يومك من غيري ويومك معايا في جملتين، هتقول إيه؟", "إيه الحاجة اللي نفسك أقولهالك دايمًا ومش بقولها كفاية؟", "لو عندك فرصة تختار ذكرى جديدة نصنعها الليلة بالكلام بس، هتكون إيه؟"];
+var DARES = ["ابعت فويس نوت تقول فيه ٣ حاجات بتحبها في الطرف التاني", "غنّي مقطع صغير من أغنية بتحبها في فويس نوت", "ابعت أغنية بتعبّر عن إحساسك دلوقتي وقول ليه اخترتها", "ابعت أكتر ميم ضحّكك النهاردة", "صوّر السما من شباكك دلوقتي وابعت الصورة", "صوّر فنجان قهوتك أو مشروبك اللي في إيدك وابعت الصورة", "اكتب بيتين شعر من تأليفك في الشات دلوقتي", "قلّد صوت الطرف التاني وهو بيقول جملته المشهورة، في فويس نوت", "ابعت إيموجي واحد بس يوصف مودك دلوقتي، من غير أي كلام معاه", "غيّر اسم الدلع بتاع الطرف التاني على موبايلك لمدة يوم كامل وقولنا اخترت إيه", "ارسم قلب على ورقة وصوّره وابعته", "اكتب رسالة شكر صغيرة للطرف التاني في الشات دلوقتي", "احكي نكتة في فويس نوت بصوتك", "صوّر غلاف كتاب بتحبه وقول في سطر ليه بتحبه", "سجّل فويس بتقول فيه اسم الطرف التاني بكل اللهجات اللي تعرفها", "اهدي الطرف التاني أغنية واكتب سطر ليه هي بالذات", "ابعت صورة لغروب أو شروق من عندك، قديمة أو جديدة", "اكتب ٥ صفات حلوة في الطرف التاني بسرعة من غير تفكير", "قلّد مذيع نشرة أخبار في فويس واقرأ جملة: النهاردة يوم جميل جدًا", "ابعت فويس تقول فيه أكتر أكلة نفسك فيها دلوقتي", "صوّر المكان اللي قاعد فيه دلوقتي وابعته (المكان بس، من غير أي حد فيه)", "اخترع اسم دلع جديد للطرف التاني واستخدمه طول النهاردة", "غنّي أغنية أطفال مشهورة في فويس نوت", "صوّر وردة أو زرعة قريبة منك وابعتهالنا", "احكي موقف محرج صغير حصل لك في فويس نوت", "اكتب سطر واحد يوصف يومك كأنه عنوان فيلم", "ابعت للطرف التاني دعاء حلو من قلبك في رسالة", "قلّد صوت شخصية كرتون مشهورة في فويس نوت", "ابعت فويس بتعد من ١ ل١٠ بلهجة مختلفة عن لهجتك", "اكتب قايمة ٣ أماكن نفسك تروحها مع الطرف التاني في المستقبل", "صوّر أكلة أكلتها النهاردة وابعتهالنا وقول رأيك فيها", "اكتب للطرف التاني جواب صغير كأننا في زمن الجوابات الورقية", "قلّد ضحكة الطرف التاني في فويس نوت", "صوّر القمر لو باين عندك الليلة وابعته", "اكتب ٣ أمنيات لنفسك السنة دي وابعتها في الشات", "اوصف الطرف التاني في فويس كأنه شخصية في رواية", "ابعت صورة لهدية نفسك تجيلك في يوم من الأيام", "سجّل فويس بتقول فيه كلمة حلوة للطرف التاني بصوت هادي قبل النوم", "ابعت صورة لمنظر طبيعي محفوظة عندك بتحبها واحكي عنها في سطر", "اكتب اسم الطرف التاني بخط إيدك على ورقة وصوّره وابعته", "اختار سؤال من عندك واسأله للطرف التاني دلوقتي", "ابعت فويس بتقول فيه أكتر حاجة ممتن لها النهاردة", "صوّر كتاب أو حاجة بتقراها دلوقتي وابعتهالنا", "اكتب جملة واحدة بالعربي الفصيح تمدح فيها الطرف التاني"];
+
+/* ============ Supabase config (public anon — safe to ship in the page) ============ */
+var SUPABASE_URL = "https://hbowtcjczwaccyfoxgzk.supabase.co";
+var SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhib3d0Y2pjendhY2N5Zm94Z3prIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NTEzMTksImV4cCI6MjExMTEyNzMxOX0.xJ9G0iJ2bxqtERkVYDipdMAJuv4xb6ducOrE99F7ILE";
+var TABLE_URL = SUPABASE_URL + "/rest/v1/topics_dares_game";
+var DARE_POINTS = 3;
+var POLL_MS = 4000;
+
+function defaultState(){
+  return { nameA:"محمد", nameB:"هاجر", scoreA:0, scoreB:0, turn:"a",
+    current:null, usedTopics:[], usedDares:[], cardSeq:0, plays:[] };
+}
+function normalizeState(s){
+  var d = defaultState();
+  if(!s || typeof s !== "object") return d;
+  return {
+    nameA: typeof s.nameA==="string" && s.nameA.trim() ? s.nameA : d.nameA,
+    nameB: typeof s.nameB==="string" && s.nameB.trim() ? s.nameB : d.nameB,
+    scoreA: typeof s.scoreA==="number" ? s.scoreA : 0,
+    scoreB: typeof s.scoreB==="number" ? s.scoreB : 0,
+    turn: s.turn==="b" ? "b" : "a",
+    current: (s.current && typeof s.current.text==="string") ? s.current : null,
+    usedTopics: Array.isArray(s.usedTopics) ? s.usedTopics : [],
+    usedDares: Array.isArray(s.usedDares) ? s.usedDares : [],
+    cardSeq: typeof s.cardSeq==="number" ? s.cardSeq : 0,
+    plays: Array.isArray(s.plays) ? s.plays : []
+  };
+}
+
+var state = defaultState();
+var serverOK = false;        /* true once a read or write succeeded */
+var serverBlocked = false;   /* permission denied (42501 / 401 / 403) */
+var busy = false;
+var rating = 0;
+var revealedSeq = 0;
+var confirmReset = false;
+var resetTimer = null;
+var lastSavedJSON = "";
+var me = null;
+try { var savedMe = window.localStorage.getItem("tdg-me"); if(savedMe==="a"||savedMe==="b") me = savedMe; } catch(e){}
+
+function $(id){ return document.getElementById(id); }
+function fmt(n){ try { return Number(n).toLocaleString("ar-EG"); } catch(e){ return String(n); } }
+function other(k){ return k==="a" ? "b" : "a"; }
+function nameOf(k){ return k==="a" ? state.nameA : state.nameB; }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+function heartSVG(size, filled, color){
+  color = color || "var(--accent-soft)";
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" aria-hidden="true" fill="'+(filled===false?"none":color)+'" stroke="'+color+'" stroke-width="1.8"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></svg>';
+}
+function petalSVG(size){
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C7 7 4.5 11.5 4.5 15a7.5 7.5 0 0 0 15 0C19.5 11.5 17 7 12 2z" fill="var(--gold)" opacity="0.85"/></svg>';
+}
+function crownSVG(size){
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" aria-hidden="true" fill="var(--gold)"><path d="M3 18.5h18l-1.6-8.2-4.9 3.6L12 6.4l-2.5 7.5-4.9-3.6L3 18.5zm0 2h18v1.6H3v-1.6z"/></svg>';
+}
+
+/* Rain */
+(function buildRain(){
+  var rain = $("rain"); var html = "";
+  for(var i=0;i<12;i++){
+    var left=(i*79)%97, size=11+((i*7)%12), dur=13+((i*4.3)%11), delay=-((i*3.1)%20),
+        sway=3+((i*0.9)%2.4), op=(0.16+((i*13)%26)/100).toFixed(2), isHeart=(i%3!==2);
+    html += '<div class="rain-piece" style="left:'+left+'%;opacity:'+op+';animation-duration:'+dur+'s;animation-delay:'+delay+'s"><span style="animation-duration:'+sway+'s">'+(isHeart?heartSVG(size):petalSVG(size))+'</span></div>';
+  }
+  rain.innerHTML = html;
+  $("loadingHeart").innerHTML = heartSVG(52,true,"var(--gold)");
+  $("faceDownHeart").innerHTML = heartSVG(46,true,"var(--gold)");
+})();
+
+function burst(){
+  var box = $("burst"); var html = "";
+  for(var i=0;i<16;i++){
+    var angle=(i/16)*Math.PI*2, dist=95+((i*37)%120);
+    var bx=(Math.cos(angle)*dist).toFixed(0)+"px", by=(Math.sin(angle)*dist-40).toFixed(0)+"px",
+        br=(((i*53)%70)-35)+"deg", size=16+((i*11)%18), gold=(i%4===0);
+    html += '<span class="burst-heart" style="--bx:'+bx+';--by:'+by+';--br:'+br+'">'+heartSVG(size,true,gold?"var(--gold)":"var(--accent-soft)")+'</span>';
+  }
+  box.innerHTML = html;
+  window.setTimeout(function(){ box.innerHTML=""; }, 1400);
+}
+
+/* ============ Supabase REST ============ */
+function sbHeaders(extra){
+  var h = { "apikey": SUPABASE_ANON, "Authorization": "Bearer " + SUPABASE_ANON, "Content-Type": "application/json" };
+  if(extra) for(var k in extra) h[k]=extra[k];
+  return h;
+}
+function isPermError(status, bodyText){
+  return status===401 || status===403 || (bodyText && bodyText.indexOf("42501")!==-1) || (bodyText && bodyText.indexOf("permission denied")!==-1);
+}
+async function fetchRemote(){
+  var res = await fetch(TABLE_URL + "?id=eq.main&select=state", { headers: sbHeaders(), cache:"no-store" });
+  var txt = await res.text();
+  if(!res.ok){
+    if(isPermError(res.status, txt)){ serverBlocked = true; serverOK = false; }
+    throw new Error("read failed " + res.status);
+  }
+  serverBlocked = false; serverOK = true;
+  var rows = [];
+  try { rows = JSON.parse(txt); } catch(e){ rows = []; }
+  if(!Array.isArray(rows) || rows.length===0 || !rows[0] || rows[0].state==null) return null;
+  return normalizeState(rows[0].state);
+}
+async function saveRemote(){
+  var payload = JSON.stringify(state);
+  /* PATCH first (row exists per spec); fall back to upsert POST. */
+  var res = await fetch(TABLE_URL + "?id=eq.main", {
+    method:"PATCH", headers: sbHeaders({ "Prefer":"return=representation" }),
+    body: JSON.stringify({ state: state })
+  });
+  var txt = await res.text();
+  var patched = false;
+  if(res.ok){ try { var arr = JSON.parse(txt); patched = Array.isArray(arr) && arr.length>0; } catch(e){ patched = false; } }
+  if(!res.ok || !patched){
+    if(!res.ok && isPermError(res.status, txt)){ serverBlocked = true; serverOK = false; throw new Error("write denied"); }
+    var res2 = await fetch(TABLE_URL, {
+      method:"POST", headers: sbHeaders({ "Prefer":"resolution=merge-duplicates,return=representation" }),
+      body: JSON.stringify({ id:"main", state: state })
+    });
+    var txt2 = await res2.text();
+    if(!res2.ok){
+      if(isPermError(res2.status, txt2)){ serverBlocked = true; serverOK = false; }
+      throw new Error("upsert failed " + res2.status);
+    }
+  }
+  serverBlocked = false; serverOK = true;
+  lastSavedJSON = payload;
+  updateStatus();
+}
+async function persist(){
+  if(serverBlocked){ updateStatus(); return; }
+  try { await saveRemote(); }
+  catch(e){ showError("تعذر الحفظ على السيرفر دلوقتي — الحركة محفوظة هنا مؤقتًا وهنحاول تاني مع أي حركة جاية."); updateStatus(); }
+}
+
+/* ============ Rendering ============ */
+function playerHTML(key){
+  var isA = key==="a";
+  var score = isA ? state.scoreA : state.scoreB;
+  var otherScore = isA ? state.scoreB : state.scoreA;
+  var isTurn = state.turn===key, isLeader = score>otherScore;
+  var name = nameOf(key);
+  var initial = name.trim().charAt(0) || "؟";
+  return '<div class="player glass'+(isTurn?" glass-turn":"")+'">'
+    + (isLeader ? '<span class="leader-badge">'+crownSVG(13)+' المتصدّر</span>' : '')
+    + '<div class="avatar">'+esc(initial)+'</div>'
+    + '<p class="pname">'+esc(name)+'</p>'
+    + '<p class="pscore">'+fmt(score)+'</p>'
+    + '<p class="pturn">'+(isTurn ? '<span class="pulse-dot" style="display:inline-block;width:.5rem;height:.5rem;border-radius:999px;background:var(--gold)"></span> الدور عليه يسحب' : 'نقطة')+'</p></div>';
+}
+function render(){
+  $("scoreboard").innerHTML = playerHTML("a")
+    + '<div class="vs"><span>'+heartSVG(19)+'</span></div>'
+    + playerHTML("b");
+
+  var picker = "";
+  ["a","b"].forEach(function(k){
+    picker += '<button type="button" class="chip'+(me===k?" on":"")+'" data-me="'+k+'">'+esc(nameOf(k))+'</button> ';
+  });
+  $("mePicker").innerHTML = picker;
+  var chips = $("mePicker").querySelectorAll("[data-me]");
+  for(var i=0;i<chips.length;i++){
+    chips[i].addEventListener("click", function(){
+      me = this.getAttribute("data-me");
+      try { window.localStorage.setItem("tdg-me", me); } catch(e){}
+      render();
+    });
+  }
+
+  var cur = state.current;
+  var card = $("card3d");
+  if(cur){
+    $("faceDownTitle").textContent = "الكارت بيقلب…";
+    $("faceDownSub").textContent = "استعدوا";
+    var isTopic = cur.kind==="topic";
+    $("cardFront").innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;padding:1.5rem 1.75rem 0">'
+      + '<span style="border-radius:999px;padding:.35rem 1rem;font-size:.9rem;font-weight:900;box-shadow:0 8px 18px rgba(8,0,6,.35);'+(isTopic?'background:linear-gradient(135deg,var(--accent),#c22a50);color:#fff':'background:linear-gradient(135deg,var(--gold),var(--gold-deep));color:#3a2403')+'">'+(isTopic?"Topic":"حكم")+'</span>'
+      + '<span style="font-size:.9rem;font-weight:600;color:var(--dim)">'+(isTopic?("سؤال لـ "+esc(nameOf(cur.forPlayer))):("الحكم على "+esc(nameOf(cur.forPlayer))))+'</span></div>'
+      + '<div style="display:flex;align-items:center;justify-content:center;gap:.5rem;padding-top:1rem" aria-hidden="true"><span style="height:1px;width:2.5rem;background:linear-gradient(to left,transparent,var(--gold))"></span>'+heartSVG(13,true,"var(--gold)")+'<span style="height:1px;width:2.5rem;background:linear-gradient(to right,transparent,var(--gold))"></span></div>'
+      + '<div style="display:flex;flex:1;align-items:center;justify-content:center;padding:.75rem 2rem"><p style="margin:0;text-align:center;font-size:29px;font-weight:700;line-height:1.9;font-family:var(--font-card);text-shadow:0 2px 16px rgba(8,0,6,.45)">'+esc(cur.text)+'</p></div>'
+      + '<p style="margin:0;padding:0 1.75rem 1.5rem;text-align:center;font-size:.9rem;line-height:1.8;color:var(--dim)">'
+      + (isTopic ? (esc(nameOf(cur.forPlayer))+" يجاوب بصوت عالي، و"+esc(nameOf(cur.drawer))+" يقيّم الإجابة") : (esc(nameOf(cur.forPlayer))+" ينفذه دلوقتي من موبايله وانتوا بتتكلموا"))
+      + '</p>';
+    if(revealedSeq===cur.seq){ card.classList.add("flipped"); }
+    else {
+      card.classList.remove("flipped");
+      var seq = cur.seq;
+      window.setTimeout(function(){ if(state.current && state.current.seq===seq){ revealedSeq=seq; $("card3d").classList.add("flipped"); } }, 550);
+    }
+  } else {
+    card.classList.remove("flipped");
+    $("faceDownTitle").textContent = "الدور على " + nameOf(state.turn) + " يسحب كارت";
+    $("faceDownSub").textContent = "اسحب سؤال يقربكم من بعض، أو حكم خفيف يتنفذ من الموبايل";
+  }
+
+  renderControls();
+  renderLog();
+  updateStatus();
+}
+function renderControls(){
+  var box = $("controls"); var cur = state.current;
+  var dis = busy ? " disabled" : "";
+  if(!cur){
+    var remT = TOPICS.length - state.usedTopics.length;
+    var remD = DARES.length - state.usedDares.length;
+    box.innerHTML =
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.9rem">'
+      + '<button type="button" class="btn-draw btn-topic" id="drawTopic"'+dis+'><span style="display:flex;align-items:center;justify-content:center;gap:.5rem;font-size:22px;font-weight:900">اسحب Topic</span><span style="display:block;margin-top:.35rem;font-size:.9rem;font-weight:600;color:rgba(255,255,255,.85)">سؤال لـ '+esc(nameOf(other(state.turn)))+'</span></button>'
+      + '<button type="button" class="btn-draw btn-dare" id="drawDare"'+dis+'><span style="display:flex;align-items:center;justify-content:center;gap:.5rem;font-size:22px;font-weight:900">اسحب حكم</span><span style="display:block;margin-top:.35rem;font-size:.9rem;font-weight:600;color:rgba(58,36,3,.75)">خفيف ويتنفذ في ثواني</span></button>'
+      + '</div>'
+      + '<p style="margin:.9rem 0 0;text-align:center;font-size:13px;color:var(--dim-2)">فاضل في الرصة '+fmt(remT)+' سؤال و'+fmt(remD)+' حكم قبل ما تتخلط من أول وجديد</p>';
+    $("drawTopic").addEventListener("click", function(){ drawCard("topic"); });
+    $("drawDare").addEventListener("click", function(){ drawCard("dare"); });
+  } else if(cur.kind==="topic"){
+    var hearts = "";
+    for(var v=1; v<=5; v++){
+      hearts += '<button type="button" class="rate-btn" data-rate="'+v+'" aria-label="تقييم '+v+' من ٥"><span class="'+(rating===v?"pop-in":"")+'" style="display:block;'+(v<=rating?'filter:drop-shadow(0 3px 10px rgba(238,194,122,.55))':'opacity:.7')+'">'+heartSVG(42, v<=rating, v<=rating?"var(--gold)":"var(--dim-2)")+'</span></button>';
+    }
+    box.innerHTML =
+      '<div class="glass" style="border-radius:26px;padding:1.25rem">'
+      + '<p style="margin:0;text-align:center;font-size:1rem;font-weight:700">'+esc(nameOf(cur.drawer))+'، قيّم إجابة '+esc(nameOf(cur.forPlayer))+':</p>'
+      + '<div style="margin-top:.8rem;display:flex;align-items:center;justify-content:center;gap:.15rem" dir="ltr">'+hearts+'</div>'
+      + '<div style="margin-top:.9rem;display:flex;gap:.6rem">'
+      + '<button type="button" class="btn-main btn-topic-sm" id="rateBtn"'+(busy||rating===0?" disabled":"")+'>ثبّت التقييم'+(rating>0?(" (+"+fmt(rating)+")"):"")+'</button>'
+      + '<button type="button" class="btn-ghost glass" id="skipBtn"'+dis+'>تخطي</button>'
+      + '</div></div>';
+    var rb = box.querySelectorAll("[data-rate]");
+    for(var j=0;j<rb.length;j++){ rb[j].addEventListener("click", function(){ rating = Number(this.getAttribute("data-rate")); renderControls(); }); }
+    var rateBtn = $("rateBtn"); if(rateBtn) rateBtn.addEventListener("click", function(){ rateAnswer(rating); });
+    $("skipBtn").addEventListener("click", skipCard);
+  } else {
+    box.innerHTML =
+      '<div class="glass" style="border-radius:26px;padding:1.25rem">'
+      + '<p style="margin:0;text-align:center;font-size:1rem;font-weight:700">'+esc(nameOf(cur.forPlayer))+' ينفذ الحكم، وبعدين دوسوا اتنفّذ</p>'
+      + '<div style="margin-top:.9rem;display:flex;gap:.6rem">'
+      + '<button type="button" class="btn-main btn-dare-sm" id="doneBtn"'+dis+'>اتنفّذ (+'+fmt(DARE_POINTS)+' نقط)</button>'
+      + '<button type="button" class="btn-ghost glass" id="skipBtn"'+dis+'>تخطي</button>'
+      + '</div></div>';
+    $("doneBtn").addEventListener("click", completeDare);
+    $("skipBtn").addEventListener("click", skipCard);
+  }
+}
+function renderLog(){
+  var sec = $("logSection");
+  if(!state.plays.length){ sec.style.display="none"; return; }
+  sec.style.display="block";
+  $("logTitle").innerHTML = heartSVG(17,true,"var(--gold)") + " آخر الجولات";
+  var html = "";
+  state.plays.slice(0,10).forEach(function(p){
+    var isTopic = p.kind==="topic";
+    var hearts = "";
+    if(p.rating!=null){ hearts = '<span style="display:inline-flex;gap:1px" dir="ltr">'; for(var i=0;i<p.rating;i++) hearts += heartSVG(12,true,"var(--gold)"); hearts += '</span>'; }
+    html += '<li class="glass" style="border-radius:20px;padding:.85rem 1rem">'
+      + '<p class="clamp2" style="margin:0;font-size:15px;line-height:1.8">'+esc(p.text)+'</p>'
+      + '<p style="margin:.5rem 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-size:12px;color:var(--dim)">'
+      + '<span style="border-radius:999px;padding:.1rem .65rem;font-weight:900;'+(isTopic?'background:linear-gradient(135deg,var(--accent),#c22a50);color:#fff':'background:linear-gradient(135deg,var(--gold),var(--gold-deep));color:#3a2403')+'">'+(isTopic?"Topic":"حكم")+'</span>'
+      + '<span>'+(isTopic?"جاوب":"نفّذ")+': '+esc(nameOf(p.answererKey))+'</span>'
+      + hearts
+      + '<span style="font-weight:900;color:var(--gold)">+'+fmt(p.points)+'</span></p></li>';
+  });
+  $("playsList").innerHTML = html;
+}
+function updateStatus(){
+  var dot = $("statusDot"), txt = $("statusText"), panel = $("setupPanel"), note = $("syncNote");
+  if(serverBlocked){
+    dot.className = "status-dot bad";
+    txt.textContent = "السيرفر لسه محتاج خطوة إعداد — وضع معاينة محلي مؤقتًا";
+    panel.style.display = "block";
+    note.textContent = "وضع المعاينة: النقط دي على الجهاز ده بس لحد ما إذن Supabase يتفعّل";
+  } else if(serverOK){
+    dot.className = "status-dot";
+    txt.textContent = "متصل بالسيرفر — الحالة بتتزامن بينكم كل ثواني";
+    panel.style.display = "none";
+    note.textContent = "النقط والكروت محفوظة على سيرفر Supabase وبتظهر عندكم انتوا الاتنين";
+  } else {
+    dot.className = "status-dot wait";
+    txt.textContent = "بنحاول نتصل بالسيرفر…";
+  }
+}
+function showError(msg){
+  var b = $("errorBox");
+  if(!msg){ b.style.display="none"; b.textContent=""; return; }
+  b.textContent = msg; b.style.display = "block";
+  window.setTimeout(function(){ b.style.display="none"; }, 6000);
+}
+
+/* ============ Game actions (optimistic + server save) ============ */
+function pickIndex(bankSize, used){
+  var pool = used.slice();
+  if(pool.length >= bankSize) pool = [];
+  var taken = {}; pool.forEach(function(n){ taken[n]=true; });
+  var avail = [];
+  for(var i=0;i<bankSize;i++) if(!taken[i]) avail.push(i);
+  var pick = avail[Math.floor(Math.random()*avail.length)];
+  return { index: pick, used: pool.concat([pick]) };
+}
+async function drawCard(kind){
+  if(busy || state.current) return;
+  busy = true; showError(null); renderControls();
+  var drawer = me || state.turn;
+  var bank = kind==="topic" ? TOPICS : DARES;
+  var used = kind==="topic" ? state.usedTopics : state.usedDares;
+  var r = pickIndex(bank.length, used);
+  if(kind==="topic") state.usedTopics = r.used; else state.usedDares = r.used;
+  state.cardSeq += 1;
+  state.current = { kind: kind, text: bank[r.index], drawer: drawer, forPlayer: other(drawer), seq: state.cardSeq };
+  rating = 0; revealedSeq = 0;
+  render();
+  await persist();
+  busy = false; renderControls();
+}
+async function rateAnswer(value){
+  if(busy || !state.current || state.current.kind!=="topic" || value<1) return;
+  busy = true; renderControls();
+  var cur = state.current, answerer = cur.forPlayer;
+  state.plays.unshift({ id: Date.now(), kind:"topic", text: cur.text, askerKey: cur.drawer, answererKey: answerer, rating: value, points: value, createdAt: new Date().toISOString() });
+  state.plays = state.plays.slice(0,30);
+  if(answerer==="a") state.scoreA += value; else state.scoreB += value;
+  state.turn = answerer; state.current = null; rating = 0;
+  render(); burst();
+  await persist();
+  busy = false; renderControls();
+}
+async function completeDare(){
+  if(busy || !state.current || state.current.kind!=="dare") return;
+  busy = true; renderControls();
+  var cur = state.current, performer = cur.forPlayer;
+  state.plays.unshift({ id: Date.now(), kind:"dare", text: cur.text, askerKey: cur.drawer, answererKey: performer, rating: null, points: DARE_POINTS, createdAt: new Date().toISOString() });
+  state.plays = state.plays.slice(0,30);
+  if(performer==="a") state.scoreA += DARE_POINTS; else state.scoreB += DARE_POINTS;
+  state.turn = performer; state.current = null;
+  render(); burst();
+  await persist();
+  busy = false; renderControls();
+}
+async function skipCard(){
+  if(busy || !state.current) return;
+  busy = true; renderControls();
+  state.current = null; rating = 0;
+  render();
+  await persist();
+  busy = false; renderControls();
+}
+async function resetGame(){
+  if(busy) return;
+  busy = true;
+  var keepA = state.nameA, keepB = state.nameB;
+  state = defaultState(); state.nameA = keepA; state.nameB = keepB;
+  rating = 0; revealedSeq = 0; confirmReset = false;
+  $("resetBtn").textContent = "تصفير النقط وبدء جولة جديدة";
+  $("resetBtn").className = "btn-ghost glass";
+  $("resetBtn").style.padding = ".55rem 1.5rem"; $("resetBtn").style.fontSize = ".9rem";
+  render();
+  await persist();
+  busy = false;
+}
+
+/* Names editing */
+var editingNames = false, draftA = "", draftB = "";
+function renderNamesBox(){
+  var box = $("namesBox"), btn = $("editNamesBtn");
+  if(!editingNames){ box.innerHTML = ""; btn.style.display=""; return; }
+  btn.style.display = "none";
+  box.innerHTML = '<div class="glass" style="border-radius:26px;padding:1.25rem">'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">'
+    + '<label style="display:block"><span style="display:block;margin-bottom:.4rem;font-size:.9rem;font-weight:700">اسم اللاعب الأول</span><input type="text" id="nameAInput" maxlength="30" value="'+esc(draftA)+'" /></label>'
+    + '<label style="display:block"><span style="display:block;margin-bottom:.4rem;font-size:.9rem;font-weight:700">اسم اللاعب التاني</span><input type="text" id="nameBInput" maxlength="30" value="'+esc(draftB)+'" /></label>'
+    + '</div>'
+    + '<div style="margin-top:1rem;display:flex;gap:.6rem">'
+    + '<button type="button" class="btn-main btn-topic-sm" id="saveNamesBtn" style="font-size:1rem;padding:.7rem 1rem">حفظ الأسامي</button>'
+    + '<button type="button" class="btn-ghost glass" id="cancelNamesBtn">إلغاء</button>'
+    + '</div></div>';
+  $("nameAInput").addEventListener("input", function(){ draftA = this.value; });
+  $("nameBInput").addEventListener("input", function(){ draftB = this.value; });
+  $("cancelNamesBtn").addEventListener("click", function(){ editingNames=false; renderNamesBox(); });
+  $("saveNamesBtn").addEventListener("click", async function(){
+    var a = draftA.trim(), b = draftB.trim();
+    if(!a || !b){ showError("اكتب الاسمين الأول."); return; }
+    state.nameA = a; state.nameB = b; editingNames = false;
+    renderNamesBox(); render();
+    await persist();
+  });
+}
+$("editNamesBtn").addEventListener("click", function(){ draftA = state.nameA; draftB = state.nameB; editingNames = true; renderNamesBox(); });
+$("resetBtn").addEventListener("click", function(){
+  if(!confirmReset){
+    confirmReset = true;
+    this.textContent = "متأكد؟ دوس تاني لتصفير النقط وبدء جولة جديدة";
+    this.className = "btn-main btn-topic-sm";
+    this.style.padding = ".55rem 1.5rem"; this.style.fontSize = ".9rem"; this.style.flex = "0 1 auto";
+    if(resetTimer) window.clearTimeout(resetTimer);
+    var btn = this;
+    resetTimer = window.setTimeout(function(){ confirmReset=false; btn.textContent="تصفير النقط وبدء جولة جديدة"; btn.className="btn-ghost glass"; }, 3500);
+    return;
+  }
+  if(resetTimer) window.clearTimeout(resetTimer);
+  resetGame();
+});
+
+/* Setup panel + GitHub helpers */
+$("copySqlBtn").addEventListener("click", function(){
+  var sql = $("setupSql").textContent;
+  var btn = this;
+  function done(){ btn.textContent = "اتنسخ ✓ الصقه في SQL Editor"; window.setTimeout(function(){ btn.textContent="انسخ أمر SQL"; }, 2600); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(sql).then(done, function(){ fallbackCopy(sql); done(); }); }
+  else { fallbackCopy(sql); done(); }
+});
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch(e){}
+  document.body.removeChild(ta);
+}
+$("retryBtn").addEventListener("click", function(){ boot(true); });
+$("copyUrlBtn").addEventListener("click", function(){
+  var btn = this;
+  function done(){ btn.textContent="اتنسخ ✓"; window.setTimeout(function(){ btn.textContent="انسخ رابط Supabase"; }, 2200); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(SUPABASE_URL).then(done, function(){ fallbackCopy(SUPABASE_URL); done(); }); }
+  else { fallbackCopy(SUPABASE_URL); done(); }
+});
+$("downloadBtn").addEventListener("click", function(){
+  var doc = "<!doctype html>\n" + document.documentElement.outerHTML;
+  var blob = new Blob([doc], { type:"text/html;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = "index.html";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  window.setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  $("ghNote").textContent = "نزل ملف index.html — ارفعه في جذر المستودع على GitHub وفعّل Pages، واللعبة هتشتغل من الرابط الجديد بنفس حالة Supabase.";
+});
+
+/* ============ Boot + polling sync ============ */
+async function boot(manual){
+  try {
+    var remote = await fetchRemote();
+    if(remote){ state = remote; lastSavedJSON = JSON.stringify(state); }
+    else {
+      /* Empty table: seed the shared row. */
+      state = defaultState();
+      try { await saveRemote(); } catch(e){ /* blocked: preview mode */ }
+    }
+  } catch(e){
+    /* Network/permission failure: keep whatever we have (preview mode if blocked). */
+    if(!manual) state = defaultState();
+  }
+  $("loading").style.display = "none";
+  $("app").style.display = "block";
+  if(state.current) revealedSeq = state.current.seq;
+  render();
+}
+window.setInterval(async function(){
+  if(busy || document.hidden) return;
+  try {
+    var remote = await fetchRemote();
+    if(!remote) return;
+    var rj = JSON.stringify(remote);
+    if(rj !== JSON.stringify(state) && rj !== lastSavedJSON){ state = remote; lastSavedJSON = rj; rating = 0; render(); }
+    else if(rj === JSON.stringify(state)){ lastSavedJSON = rj; updateStatus(); }
+  } catch(e){ updateStatus(); }
+}, POLL_MS);
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) updateStatus(); });
+boot(false);
+</script>
+</body>
+</html>
